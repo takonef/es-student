@@ -1,34 +1,18 @@
 cmake_minimum_required(VERSION 3.15)
-
 set(PICO_BOARD pico)
 set(PICO_PLATFORM rp2040)
-
 include(pico_sdk_import.cmake)
-
 project(231_firmware_template)
-
 pico_sdk_init()
 
 add_compile_options(-Wall)
-
 add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)
+# Set to 0 to remove stopwatch calls from the firmware.
+target_compile_definitions(profiling PUBLIC PROFILING_ENABLED=1)
 
-target_compile_definitions(profiling PUBLIC
-    PROFILING_ENABLED=1
-)
-
-add_library(platform STATIC
-    platform/platform.c
-)
-
-target_include_directories(platform PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
-)
-
-target_link_libraries(platform PRIVATE
-    pico_stdlib
-    systime
-)
+add_library(platform STATIC platform/platform.c)
+target_include_directories(platform PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(platform PRIVATE pico_stdlib)
 
 add_library(logic STATIC
     logic/api/api.c
@@ -37,35 +21,14 @@ add_library(logic STATIC
     logic/button-task/button-task.c
     logic/pi-task/pi-task.c
 )
-
-target_include_directories(logic PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/logic
-)
-
+target_include_directories(logic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/logic)
 target_link_libraries(logic
-    PUBLIC  stdio_text_protocol
-    PRIVATE platform
-            profiling
-            logging
-            systime
-            device
+    PUBLIC stdio_text_protocol
+    PRIVATE platform systime profiling device logging
 )
 
-add_executable(${PROJECT_NAME}
-    main.c
-)
-
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    platform
-    logic
-    pico_stdlib
-    profiling
-    logging
-    device
-    systime
-)
-
+add_executable(${PROJECT_NAME} main.c)
+target_link_libraries(${PROJECT_NAME} PRIVATE logic platform systime profiling logging pico_stdlib)
 pico_enable_stdio_usb(${PROJECT_NAME} 1)
 pico_enable_stdio_uart(${PROJECT_NAME} 0)
-
 pico_add_extra_outputs(${PROJECT_NAME})
