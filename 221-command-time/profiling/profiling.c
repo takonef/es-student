@@ -1,9 +1,6 @@
 #include "profiling.h"
 #include "pico/stdlib.h"
 
-static uint32_t previous_us = 0;
-static uint32_t max_us = 0;
-
 // итерация около 2 мкс, за секунду их около 500 000;
 // ближайшая степень двойки 2^19 = 524 288, среднее помнит около секунды
 #define AVG_SHIFT 19
@@ -11,6 +8,8 @@ static uint32_t max_us = 0;
 #define FRACTION_SHIFT 8
 
 static uint64_t avg_sum = 0;
+static uint32_t previous_us = 0;
+static uint32_t max_us = 0;
 
 void profiling_init(void)
 {
@@ -28,7 +27,6 @@ void profiling_iteration(void)
         max_us = iteration_us;
     }
 
-    // обновление среднего — шаг 3
     avg_sum = avg_sum - (avg_sum >> AVG_SHIFT) + ((uint64_t)iteration_us << FRACTION_SHIFT);
 }
 
@@ -41,7 +39,8 @@ uint32_t profiling_max_us(void)
 {
     return max_us;
 }
+
 void profiling_reset_max(void)
 {
-    max_us = 0;
+    max_us=0;
 }
