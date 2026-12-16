@@ -1,21 +1,24 @@
 #pragma once
 
 #include <stdbool.h>
+#include <stdint.h>
 
-// Запускает стандартный ввод-вывод и настраивает выводы
+
+typedef enum {
+    PLATFORM_BUTTON_LED,
+    PLATFORM_BUTTON_PERIOD,
+    PLATFORM_BUTTON_COUNT
+} platform_button_t;
+
 void platform_init(void);
-
-// Управление светодиодом
 void platform_led_set(bool on);
-
-// Чтение состояния кнопки (нажата ли прямо сейчас, без учета дребезга)
 bool platform_button_read(void);
+uint64_t platform_time_us(void);
 
-// Напряжение на входе АЦП, выводе GP26, в вольтах
 float platform_voltage_read(void);
 
-// Температура кристалла по встроенному датчику, градусы Цельсия
+/* Температура кристалла по встроенному датчику, градусы Цельсия */
 float platform_temp_read(void);
 
-// Заряд RC-цепи: true — на цепь 3,3 В, false — ноль, цепь разряжается
+/* 3,3 В на GP22 (on = true) или ноль — управление зарядом RC-цепи */
 void platform_charge_set(bool on);

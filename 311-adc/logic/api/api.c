@@ -1,40 +1,36 @@
-#include "api.h"
-#include "api-commands.h"
+#include "api/api.h"
+#include "api/api-commands.h"
+
 #include <stdio.h>
 #include <string.h>
 
-static api_uptime_cb_t s_uptime_cb = NULL;
-
-void api_init(api_uptime_cb_t uptime_cb)
+static const api_command_t *find_command(const char *name)
 {
-    s_uptime_cb = uptime_cb;
-}
+    if (name == NULL) return NULL;
 
-uint64_t api_get_uptime(void)
-{
-    if (s_uptime_cb != NULL)
+    for (uint32_t i = 0; i < api_command_count; i++)
     {
-        return s_uptime_cb();
+        if (strcmp(api_commands[i].name, name) == 0)
+        {
+            return &api_commands[i];
+        }
     }
-    return 0;
+    return NULL;
 }
 
 void api_handle(const command_t *command)
 {
+    if (command == NULL) return;
+
     if (command->truncated)
     {
         printf("error: command longer than 63 characters or 4 arguments\n");
         return;
     }
 
-    if (command->name == NULL || command->name[0] == '\0')
-    {
-        return;
-    }
-
     if (strcmp(command->name, "help") == 0)
     {
-        printf("help             list of commands\n");
+        printf("%-16s %s\n", "help", "list of commands");
         for (uint32_t i = 0; i < api_command_count; i++)
         {
             printf("%-16s %s\n", api_commands[i].name, api_commands[i].help);
@@ -42,18 +38,12 @@ void api_handle(const command_t *command)
         return;
     }
 
-    for (uint32_t i = 0; i < api_command_count; i++)
+    const api_command_t *cmd = find_command(command->name);
+    if (cmd != NULL && cmd->callback != NULL)
     {
-        if (strcmp(command->name, api_commands[i].name) == 0)
-        {
-            if (api_commands[i].callback != NULL)
-            {
-                api_commands[i].callback(command);
-            }
-            return;
-        }
+        cmd->callback(command);
+        return;
     }
 
-    // Формат строго по ТЗ: одинарные кавычки вокруг имени команды, без угловых скобок
     printf("error: unknown command '%s', try help\n", command->name);
 }

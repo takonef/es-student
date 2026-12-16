@@ -1,13 +1,14 @@
 #pragma once
 
 #include <stdint.h>
-#include "api.h"
 
-// Описание структуры команды в таблице API
-typedef struct {
+#include "api/api.h"
+
+typedef struct
+{
     const char *name;
     const char *help;
-    void (*callback)(const command_t *cmd);
+    api_handler_t callback;
 } api_command_t;
 
 extern const api_command_t api_commands[];

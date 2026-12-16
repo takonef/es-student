@@ -1,32 +1,35 @@
 #include "pi-task.h"
 #include "systime/systime.h"
-#include <stdint.h>
-#include <stdbool.h>
+#include <stddef.h>
 
+
+/* За член ряда: 4 операции с double, ~585 тактов при 125 МГц = 4,7 мкс.
+   Порция 100 членов — 470 мкс, укладывается в 0,5 мс (Н1). */
 #define PI_TERMS_PER_CALL 100
 
-static pi_state_t pi_state = PI_STATE_NOT_STARTED;  // <-- Убедись, что здесь NOT_STARTED
-static uint32_t total_terms = 0;
-static uint32_t current_k = 0;
-static double partial_sum = 0.0;
-static double partial_sign = 1.0;
-static double final_pi = 0.0;
+/* ---------- состояние задачи ---------- */
 
-static uint64_t start_time_ms = 0;
-static uint64_t duration_ms = 0;
+static pi_state_t pi_state;
+static uint32_t pi_k;          /* текущий член */
+static uint32_t pi_n;          /* сколько всего членов */
+static double pi_sum;
+static double pi_sign;
+
+static double pi_value;        /* готовый результат */
+static uint32_t pi_time_ms;    /* сколько считалось */
+static uint64_t pi_start_us;   /* метка старта — для измерения времени */
 
 void pi_task_init(void)
 {
-    pi_state = PI_STATE_NOT_STARTED;  // <-- И здесь тоже
-    total_terms = 0;
-    current_k = 0;
-    partial_sum = 0.0;
-    partial_sign = 1.0;
-    final_pi = 0.0;
-    start_time_ms = 0;
-    duration_ms = 0;
+    pi_state = PI_STATE_NOT_STARTED;
+    pi_k = 0;
+    pi_n = 0;
+    pi_sum = 0.0;
+    pi_sign = 1.0;
+    pi_value = 0.0;
+    pi_time_ms = 0;
+    pi_start_us = 0;
 }
-
 
 bool pi_task_start(uint32_t terms)
 {
@@ -35,21 +38,13 @@ bool pi_task_start(uint32_t terms)
         return false;
     }
 
-    total_terms = terms;
-    current_k = 0;
-    partial_sum = 0.0;
-    partial_sign = 1.0;
-    
-    // Запоминаем время начала расчёта
-    start_time_ms = systime_ms();
-    
+    pi_n = terms;
+    pi_k = 0;
+    pi_sum = 0.0;
+    pi_sign = 1.0;
+    pi_start_us = systime_us();
     pi_state = PI_STATE_RUNNING;
     return true;
-}
-
-pi_state_t pi_task_get_state(void)
-{
-    return pi_state;
 }
 
 void pi_task_handle(void)
@@ -59,40 +54,40 @@ void pi_task_handle(void)
         return;
     }
 
-    uint32_t end_k = current_k + PI_TERMS_PER_CALL;
-    
-    if (end_k < current_k || end_k > total_terms)
+    /* Конец порции. Возле 4 294 967 295 сумма переполнится, поэтому
+       проверяем, не оказался ли конец меньше начала. */
+    uint32_t end = pi_k + PI_TERMS_PER_CALL;
+    if (end < pi_k || end > pi_n)
     {
-        end_k = total_terms;
+        end = pi_n;
     }
 
-    for (uint32_t k = current_k; k < end_k; k++)
+    for (; pi_k < end; pi_k++)
     {
-        partial_sum += partial_sign / (2.0 * k + 1.0);
-        partial_sign = -partial_sign;
+        pi_sum += pi_sign / (2.0 * (double)pi_k + 1.0);
+        pi_sign = -pi_sign;
     }
 
-    current_k = end_k;
-
-    if (current_k >= total_terms)
+    if (pi_k >= pi_n)
     {
-        final_pi = partial_sum * 4.0;
-        // Вычисляем итоговое время расчёта
-        duration_ms = systime_ms() - start_time_ms;
+        pi_value = 4.0 * pi_sum;
+        pi_time_ms = (uint32_t)((systime_us() - pi_start_us) / 1000);
         pi_state = PI_STATE_READY;
     }
 }
 
-bool pi_task_get_result(double *out_pi, uint32_t *out_terms, uint64_t *out_duration_ms)
+bool pi_task_get_result(double *value, uint32_t *time_ms)
 {
     if (pi_state != PI_STATE_READY)
     {
         return false;
     }
-
-    if (out_pi) *out_pi = final_pi;
-    if (out_terms) *out_terms = total_terms;
-    if (out_duration_ms) *out_duration_ms = duration_ms; // Возвращаем реальное время
-
+    if (value   != NULL) *value   = pi_value;
+    if (time_ms != NULL) *time_ms = pi_time_ms;
     return true;
+}
+
+pi_state_t pi_task_get_state(void)
+{
+    return pi_state;
 }
