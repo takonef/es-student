@@ -26,7 +26,7 @@
    1.610 <-- name: es-adc
    1.610 <-- version: 1.0.0
    1.610 <-- project: 311-adc
-   1.610 <-- repo: https://github.com/Nik6820/es-student
+   1.610 <-- repo: https://github.com/takonef/es-student
    1.610 <-- board: pico
    1.610 <-- serial: E66098F29B344239
    1.610 <-- chip: manufacturer 0x927, part 0x0002, revision 1

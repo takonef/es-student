@@ -43,7 +43,7 @@
    1.563 <-- name: es-recorder
    1.563 <-- version: 1.2.0
    1.563 <-- project: 321-audio-recorder
-   1.563 <-- repo: https://github.com/Quishish/es-student
+   1.563 <-- repo: https://github.com/takonef/es-student
    1.563 <-- board: pico
    1.563 <-- serial: E663682593365138
    1.563 <-- chip: manufacturer 0x927, part 0x0002, revision 2

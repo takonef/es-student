@@ -33,7 +33,7 @@
    1.609 <-- name: es-uart
    1.609 <-- version: 1.2.0
    1.609 <-- project: 331-uart
-   1.609 <-- repo: https://github.com/Quishish/es-student
+   1.609 <-- repo: https://github.com/takonef/es-student
    1.609 <-- board: pico
    1.609 <-- serial: E663682593365138
    1.609 <-- chip: manufacturer 0x927, part 0x0002, revision 2

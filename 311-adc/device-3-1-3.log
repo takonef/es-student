@@ -28,7 +28,7 @@
    1.578 <-- name: es-adc
    1.578 <-- version: 1.0.0
    1.578 <-- project: 311-adc
-   1.578 <-- repo: https://github.com/Nik6820/es-student
+   1.578 <-- repo: https://github.com/takonef/es-student
    1.578 <-- board: pico
    1.578 <-- serial: E66098F29B344239
    1.578 <-- chip: manufacturer 0x927, part 0x0002, revision 1

@@ -24,7 +24,7 @@
    1.609 <-- name: 231-firmware-template
    1.609 <-- version: 1.0.0
    1.609 <-- project: 231-firmware-template
-   1.609 <-- repo: https://github.com/Nik6820/es-student
+   1.609 <-- repo: https://github.com/takonef/es-student
    1.609 <-- board: pico
    1.609 <-- serial: E66098F29B5BA332
    1.609 <-- chip: manufacturer 0x927, part 0x0002, revision 1

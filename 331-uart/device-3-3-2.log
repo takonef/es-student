@@ -33,7 +33,7 @@
    1.562 <-- name: es-uart
    1.562 <-- version: 1.2.0
    1.562 <-- project: 331-uart
-   1.562 <-- repo: https://github.com/Quishish/es-student
+   1.562 <-- repo: https://github.com/takonef/es-student
    1.562 <-- board: pico
    1.562 <-- serial: E663682593365138
    1.562 <-- chip: manufacturer 0x927, part 0x0002, revision 2

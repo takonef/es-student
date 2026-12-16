@@ -26,7 +26,7 @@
    1.607 <-- name: es-uart
    1.607 <-- version: 3.3.1
    1.607 <-- project: 331-uart
-   1.607 <-- repo: https://github.com/Quishish/es-student
+   1.607 <-- repo: https://github.com/takonef/es-student
    1.607 <-- board: pico
    1.607 <-- serial: E663682593365138
    1.607 <-- chip: manufacturer 0x927, part 0x0002, revision 2
